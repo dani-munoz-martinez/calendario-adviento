@@ -1,4 +1,4 @@
-# Sitio Web Personal
+# Sitio web de uso personal
 
 Código fuente de mi página web de uso personal.
 

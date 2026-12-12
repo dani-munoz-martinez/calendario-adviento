@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuestro calendario de adviento 2026</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (elegante) e Inter (lectura limpia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pino: {
+              950: '#071710',
+              900: '#0b2419',
+              800: '#123524',
+              700: '#1b4d36',
+            },
+            burdeos: {
+              900: '#4a0e14',
+              800: '#7a1c24',
+              700: '#9b2226',
+            },
+            dorado: {
+              300: '#f3d58d',
+              400: '#e2bd62',
+              500: '#d4af37',
+              600: '#b38d22',
+            },
+            crema: '#fdf8f0',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            script: ['"Great Vibes"', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos base y fondo navideño acogedor */
+    body {
+      background: radial-gradient(circle at top center, #143a28 0%, #0b2419 45%, #06140e 100%);
+      color: #fdf8f0;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Luces navideñas sutiles en la parte superior */
+    .guirnalda-luces {
+      background-image: radial-gradient(circle, rgba(243, 213, 141, 0.85) 2px, transparent 4px);
+      background-size: 48px 16px;
+      animation: parpadeoSuave 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes parpadeoSuave {
+      0% { opacity: 0.45; filter: drop-shadow(0 0 4px rgba(243, 213, 141, 0.4)); }
+      100% { opacity: 0.95; filter: drop-shadow(0 0 10px rgba(243, 213, 141, 0.9)); }
+    }
+
+    /* Animación de vibración para días bloqueados */
+    @keyframes vibrar {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-1deg); }
+      40% { transform: translateX(6px) rotate(1deg); }
+      60% { transform: translateX(-4px) rotate(-0.5deg); }
+      80% { transform: translateX(4px) rotate(0.5deg); }
+    }
+    .animate-vibrar {
+      animation: vibrar 0.4s ease-in-out;
+    }
+
+    /* Brillo dorado sutil para casillas disponibles */
+    @keyframes brilloDisponible {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(212, 175, 55, 0.28), inset 0 0 12px rgba(212, 175, 55, 0.12);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(243, 213, 141, 0.55), inset 0 0 18px rgba(243, 213, 141, 0.25);
+      }
+    }
+    .puerta-disponible {
+      animation: brilloDisponible 2.8s ease-in-out infinite;
+    }
+
+    /* Animación de entrada del modal */
+    @keyframes modalEntrada {
+      0% { opacity: 0; transform: scale(0.92) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalEntrada 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Estilo de sello CANJEADO para los vales */
+    .sello-canjeado {
+      transform: rotate(-12deg);
+      border: 3px double #9b2226;
+      color: #9b2226;
+      letter-spacing: 0.18em;
+      box-shadow: inset 0 0 0 2px rgba(155, 34, 38, 0.15);
+    }
+
+    /* Papel de carta navideño */
+    .papel-carta {
+      background-color: #fdf8f0;
+      background-image: radial-gradient(rgba(212, 175, 55, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Scrollbar discreto dentro del modal */
+    .modal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll::-webkit-scrollbar-track {
+      background: rgba(11, 36, 25, 0.1);
+      border-radius: 9999px;
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.5);
+      border-radius: 9999px;
+    }
+
+    /* Evitar selección de texto al rascar en móvil */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-dorado-500/30 selection:text-crema">
+
+  <!-- Canvas de nieve cayendo en el fondo -->
+  <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Canvas de confeti para celebraciones (Quiz / Día 25) -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Guirnalda superior decorativa -->
+  <div class="w-full h-4 guirnalda-luces fixed top-0 left-0 z-20 pointer-events-none"></div>
+
+  <!-- Contenedor principal -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+
+    <!-- Cabecera personalizable -->
+    <header class="text-center mb-10 sm:mb-12">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-burdeos-800/70 border border-dorado-500/40 text-dorado-300 text-xs sm:text-sm font-medium tracking-wide uppercase mb-4 shadow-lg">
+        <span>✨</span>
+        <span id="header-pareja">Dani & Alicia</span>
+        <span>✨</span>
+      </div>
+
+      <h1 id="header-titulo" class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-crema tracking-tight drop-shadow-md">
+        Nuestro calendario de adviento
+      </h1>
+
+      <p id="header-subtitulo" class="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-crema/80 font-light leading-relaxed">
+        25 días de pequeños detalles, recuerdos y sorpresas pensadas solo para nosotros.
+      </p>
+
+      <!-- Barra de días disponibles y cuenta atrás para la siguiente sorpresa -->
+      <div class="mt-6 max-w-md mx-auto bg-pino-900/80 backdrop-blur-md border border-dorado-500/30 rounded-2xl p-4 shadow-xl space-y-2.5">
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <span class="text-dorado-300 font-medium flex items-center gap-1.5">
+            <span>🎄</span> Progreso de adviento
+          </span>
+          <span id="contador-disponibles" class="font-semibold text-crema">0 / 25 días disponibles</span>
+        </div>
+        <div class="w-full h-2.5 bg-pino-950 rounded-full overflow-hidden border border-dorado-500/20">
+          <div id="barra-progreso" class="h-full bg-gradient-to-r from-burdeos-700 via-dorado-500 to-dorado-300 rounded-full transition-all duration-700" style="width: 0%"></div>
+        </div>
+        <div id="cuenta-atras-box" class="pt-1 text-xs text-crema/80 flex items-center justify-center gap-1.5">
+          <span>⏳</span>
+          <span id="texto-cuenta-atras">Calculando próxima sorpresa...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Leyenda de estados -->
+    <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-crema/75 mb-8">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-dorado-400 shadow-[0_0_8px_#f3d58d]"></span>
+        <span>Disponible para abrir</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-burdeos-700 border border-dorado-500/50"></span>
+        <span>Ya abierto</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-pino-800 border border-crema/20"></span>
+        <span>Bloqueado hasta su día</span>
+      </div>
+    </div>
+
+    <!-- Grid de 25 casillas responsive -->
+    <!-- 2 columnas en móvil, 3 en tablet (sm), 5 en escritorio (lg) -->
+    <main id="grid-calendario" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5">
+      <!-- Las 25 puertas se generan dinámicamente con JavaScript -->
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="mt-14 pt-8 border-t border-dorado-500/20 text-center text-xs sm:text-sm text-crema/60 space-y-2">
+      <p class="font-serif italic text-dorado-300/90 text-base">
+        Hecho con todo mi cariño para esta Navidad mi amor ❤️
+      </p>
+      <p class="text-xs text-crema/45">
+        Cada puerta se desbloquea automáticamente a las 00:00 de su día en diciembre.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Notificación flotante (Toast) para días bloqueados o avisos -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 w-[92%] max-w-md">
+    <div class="bg-pino-950/95 backdrop-blur-md border border-dorado-500/50 text-crema px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+      <span id="toast-icon" class="text-xl shrink-0">🔒</span>
+      <p id="toast-msg" class="text-sm leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- Modal de sorpresa del día -->
+  <div id="modal-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm">
+    <div id="modal-card" class="relative w-full max-w-xl max-h-[90vh] flex flex-col bg-pino-900 border-2 border-dorado-500/50 rounded-3xl shadow-2xl overflow-hidden animate-modal">
+      <!-- Cabecera del modal -->
+      <div class="flex items-center justify-between px-5 sm:px-6 py-4 bg-gradient-to-r from-burdeos-900 via-burdeos-800 to-burdeos-900 border-b border-dorado-500/30 shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="modal-icono" class="text-2xl">🎁</span>
+          <div>
+            <p id="modal-fecha" class="text-[11px] uppercase tracking-widest text-dorado-300 font-semibold">Día 1 de Diciembre</p>
+            <h2 id="modal-titulo" class="font-serif text-lg sm:text-xl font-bold text-crema leading-tight">Título de la sorpresa</h2>
+          </div>
+        </div>
+        <button id="modal-cerrar" type="button" aria-label="Cerrar ventana" class="w-9 h-9 rounded-full bg-pino-950/50 hover:bg-pino-950 text-crema/90 hover:text-dorado-300 flex items-center justify-center transition border border-dorado-500/30 cursor-pointer shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Cuerpo dinámico del Modal -->
+      <div id="modal-contenido" class="p-5 sm:p-6 overflow-y-auto modal-scroll text-crema"> </div>
+    </div>
+  </div>
+
+  <!-- Script principal: configuración, datos de los 25 días y lógica -->
+  <script>
+    /* 1. Configuración general */
+    const CONFIG = {
+      nombre1: "Dani",
+      nombre2: "Alicia",
+      titulo: "Nuestro calendario de adviento",
+      subtitulo: "25 días de pequeños detalles, recuerdos, canciones y planes pensados solo para nosotros.",
+      anioObjetivo: new Date().getFullYear()
+    };
+
+    /* 2. Los 25 días de adviento con sus tipos y contenido */
+    const DIAS_ADVIENTO = [
+      {
+        dia: 1,
+        tipo: "carta",
+        icono: "💌",
+        titulo: "Empieza nuestra cuenta atrás",
+        saludo: "Mi amor,",
+        mensaje: "Hoy empieza diciembre y quería que cada día hasta Navidad tuvieras un ratito especial pensado solo para ti. Aquí dentro hay recuerdos, canciones, vales y pequeñas sorpresas. ¡Sólo uno al día!",
+        firma: "Con todo mi cariño, Dani ❤️"
+      },
+      {
+        dia: 2,
+        tipo: "foto",
+        icono: "📸",
+        titulo: "Uno de mis recuerdos favoritos",
+        imagen: "img/dia2.jpeg",
+        fechaFoto: "Septiembre de 2026",
+        pieFoto: "Juntitos en Nueva Condomina"
+      },
+      {
+        dia: 3,
+        tipo: "vale",
+        icono: "🎟️",
+        titulo: "Vale por un masaje relajante",
+        tituloVale: "Masaje de 5 minutos en la espalda y cuello",
+        descripcionVale: "Canjeable cuando llegues cansada o cuando simplemente te apetezca desconectar",
+        condiciones: "Sin fecha de caducidad • Válido cualquier día"
+      },
+      {
+        dia: 4,
+        tipo: "razones",
+        icono: "❤️",
+        titulo: "5 razones por las que te quiero",
+        subtitulo: "Pulsa en cada tarjeta para descubrirlas una a una:",
+        razones: [
+          "Por cómo me haces reír incluso cuando estoy cansado",
+          "Por tus besos que siempre me hacen sentir en casa",
+          "Por la ilusión que le pones a los pequeños planes",
+          "Por escucharme y quererme siempre con tanta paciencia",
+          "Porque contigo cualquier sitio se siente calentito y especial"
+        ]
+      },
+      {
+        dia: 5,
+        tipo: "quiz",
+        icono: "❓",
+        titulo: "¿Cuánto recuerdas de nosotros?",
+        pregunta: "¿Dónde fue nuestra primera cita oficial?",
+        opciones: [
+          "En Molina de Segura, yendo juntos al mercado",
+          "En Zig Zag, viendo la final del Mundial",
+          "En Molina, en un banco del parque",
+          "En Nueva Condomina, yendo al cine juntos"
+        ],
+        respuestaCorrecta: 3,
+        mensajeExito: "¡Exacto! Nunca voy a olvidar lo nervioso que estaba ese día. Esto sucedió justo al volver de mi viaje a Tenerife"
+      },
+      {
+        dia: 6,
+        tipo: "reto",
+        icono: "🎨",
+        titulo: "Plan de hoy: casita, fiestas y nuestro cuadro",
+        etiqueta: "Plan de hoy",
+        descripcion: "Hoy toca disfrutar de las fiestas tranquilos además de mi casita y hacer nuestro cuadro con las manos pintadas juntos, para tener un recuerdo hecho por los dos",
+      },
+      {
+        dia: 7,
+        tipo: "rasca",
+        icono: "🪙",
+        titulo: "Rasca tu mensaje de hoy",
+        instruccion: "Rasca la zona dorada con el dedo o el ratón para descubrir tu sorpresa:",
+        premioTitulo: "❤️ Recordatorio del día",
+        premioDetalle: "Solo quería recordarte que eres lo mejor que me ha pasado y que cada ratito contigo hace que todo merezca la pena"
+      },
+      {
+        dia: 8,
+        tipo: "carta",
+        icono: "🕯️",
+        titulo: "Lo que más admiro de ti",
+        saludo: "Hola, amorsito:",
+        mensaje: "A veces con las prisas del día a día se me olvida decírtelo, pero admiro muchísimo tu fuerza, tu amabilidad y la forma en la que me cuidas. Gracias por ser como eres mi gruñona.",
+        firma: "Siempre seré tuyo mi vida ❤️"
+      },
+      {
+        dia: 9,
+        tipo: "vale",
+        icono: "🎬",
+        titulo: "Vale por elegir qué vemos",
+        tituloVale: "Tú eliges la peli o serie del próximo día",
+        descripcionVale: "La próxima vez que nos pongamos a ver algo juntos, mandas tú :)",
+        condiciones: "Válido cualquier día que estemos juntos"
+      },
+      {
+        dia: 10,
+        tipo: "foto",
+        icono: "📷",
+        titulo: "Juntitos en mi casita",
+        imagen: "img/dia10.jpeg",
+        fechaFoto: "Halloween 2026",
+        pieFoto: "Viendo peliculas y series juntos en mi camita "
+      },
+      {
+        dia: 11,
+        tipo: "musica",
+        icono: "🎵",
+        titulo: "Una canción que me recuerda a ti",
+        tituloCancion: "Make you mine",
+        artista: "Public",
+        audio: "audio/dia11.mp3",
+        enlaceExterno: "https://youtu.be/nLnp0tpZ0ok?si=bH_TeKzAxFdhkhY-",
+        textoEnlace: "Escuchar también en YouTube",
+        dedicatoria: "Cada vez que suena esta canción me acuerdo de ti y de aquel momento tan especial en el que nos conocimos"
+      },
+      {
+        dia: 12,
+        tipo: "reto",
+        icono: "🏡",
+        titulo: "Plan de hoy: fiestas y en casita",
+        etiqueta: "Plan de hoy",
+        descripcion: "Hoy nos toca volver a disfrutar juntos de las fiestas y en mi casita, sin prisas y aprovechando cada rato juntos",
+        extra: "El mejor plan siempre es estar contigo."
+      },
+       {
+        dia: 13,
+        tipo: "carta",
+        icono: "🧣",
+        titulo: "Para cuando tengas un día largo",
+        saludo: "Mi vida,",
+        mensaje: "Quería dejarte esta pequeña carta por si hoy o cualquier otro día estás cansada o agobiada. Recuerda que siempre tienes mis abrazos, mis besos y todo mi apoyo para lo que necesites. No estás sola en nada",
+        firma: "Siempre a tu lado, Dani ❤️"
+      },
+      {
+        dia: 14,
+        tipo: "quiz",
+        icono: "💬",
+        titulo: "Mini pregunta de hoy",
+        pregunta: "¿Qué es lo que nunca falla para arreglarme un día pesado?",
+        opciones: [
+          "Dormir 14 horas seguidas",
+          "Verte o recibir un mensaje tuyo de repente",
+          "Tomarme un chocolate caliente con churros",
+          "Que la gente deje de ser subnormal"
+        ],
+        respuestaCorrecta: 1,
+        mensajeExito: "Obvio que sí. Con solo hablar contigo o darte un abrazo se me pasa cualquier mal día."
+      },
+      {
+        dia: 15,
+        tipo: "quiz",
+        icono: "🧠",
+        titulo: "Test rápido de pareja",
+        pregunta: "¿Cuál es la comida que nunca me cansaría de cenar contigo?",
+        opciones: [
+          "Sushi",
+          "Pizza barbacoa",
+          "Pasta carbonara",
+          "Hamburguesa casera"
+        ],
+        respuestaCorrecta: 1,
+        mensajeExito: "Me conoces demasiado bien, la pizza barbacoa es mi debilidad"
+      },
+      {
+        dia: 16,
+        tipo: "foto",
+        icono: "❄️",
+        titulo: "Chismeando tu casa",
+        imagen: "img/dia16.jpeg",
+        fechaFoto: "Septiembre de 2026",
+        pieFoto: "Reparando tu pc en tu casita"
+      },
+      {
+        dia: 17,
+        tipo: "musica",
+        icono: "🎵",
+        titulo: "Una canción que me encanta",
+        tituloCancion: "Let the world burn",
+        artista: "Chris Grey",
+        audio: "audio/dia17.mp3",
+        enlaceExterno: "https://youtu.be/SkcO47UDzzY?si=9GX8XAPhpUPlnkP0",
+        textoEnlace: "Escuchar también en YouTube",
+        dedicatoria: "Esta canción me gusta mucho es como me hace sentir cuando estoy contigo, que todo lo demás desaparece y solo existimos tú y yo"
+      },
+      {
+        dia: 18,
+        tipo: "carta",
+        icono: "🌟",
+        titulo: "Mis deseos para nuestro próximo año",
+        saludo: "Para nosotros,",
+        mensaje: "Ojalá el próximo año nos traiga más planes improvisados, más llamadas largas hablando de todo y muchos mimos, besos y abrazos",
+        firma: "Brindo por nosotros y por todo lo que nos queda por vivir juntos"
+      },
+      {
+        dia: 19,
+        tipo: "reto",
+        icono: "🎄",
+        titulo: "Plan de hoy: navidad en Nueva Condomina y Murcia",
+        etiqueta: "Plan de hoy",
+        descripcion: "Hoy nos toca pasar el día juntos en Nueva Condomina y Murcia disfrutando de todo el ambiente navideño, las luces y nuestra compañía",
+        extra: "A disfrutar de Murcia en Navidad juntitos."
+      },
+      {
+        dia: 20,
+        tipo: "razones",
+        icono: "💝",
+        titulo: "4 pequeños gestos tuyos que me encantan",
+        subtitulo: "Toca cada tarjeta para leerlos:",
+        razones: [
+          "Cuando me coges la mano caminando",
+          "Tu cara de ilusión cuando comes algo que te gusta",
+          "Cuando te acuerdas de algún detalle que comenté hace tiempo",
+          "Cómo me miras cuando estamos a solas"
+        ]
+      },
+      {
+        dia: 21,
+        tipo: "vale",
+        icono: "🤗",
+        titulo: "Vale por sesión extra de mimos",
+        tituloVale: "Abrazos y mimos ilimitados",
+        descripcionVale: "Canjeable al instante en cuanto nos veamos por todos los abrazos, besos y mimos que te apetezcan",
+        condiciones: "Válido todos los días que quieras repetir"
+      },
+      {
+        dia: 22,
+        tipo: "rasca",
+        icono: "✨",
+        titulo: "Mensaje oculto del día 22",
+        instruccion: "Rasca aquí para descubrir el mensaje de hoy:",
+        premioTitulo: "🎄 Solo faltan 3 días",
+        premioDetalle: "Ya casi estamos en Navidad, y lo que más ilusión me hace de estas fechas es poder compartirlas contigo"
+      },
+      {
+        dia: 23,
+        tipo: "foto",
+        icono: "📸",
+        titulo: "A un pasito de Nochebuena",
+        imagen: "img/dia23.jpeg",
+        fechaFoto: "Septiembre de 2026",
+        pieFoto: "Juntitoos en Nueva Condomina"
+      },
+      {
+        dia: 24,
+        tipo: "carta",
+        icono: "🎁",
+        titulo: "¡Feliz Nochebuena, mi amor!",
+        saludo: "Mi amor,",
+        mensaje: "Por fin llegó el 24 de diciembre. Qué ilusión pasar hoy la comida navideña con tu familia y compartir juntos el reparto de regalos. Gracias por hacerme sentir siempre parte de todo y por haber hecho este año tan especial",
+        firma: "Te quiero muchísimo, Dani ❤️"
+      },
+      {
+        dia: 25,
+        tipo: "gran_final",
+        icono: "⭐",
+        titulo: "¡Feliz Navidad!",
+        saludo: "¡Feliz navidad mi amor!",
+        imagen: "img/dia25.jpeg",
+        pieFoto: "Nuestro mejor regalo siempre somos nosotros ❤️",
+        mensaje: "Hemos llegado al día 25 y no quería que esta Navidad pasara sin recordarte lo importante que eres para mí. Gracias por elegirme cada día",
+      }
+    ];
+
+    /* 3. Estado de la aplicación y almacenamiento local */
+    const STORAGE_KEY_ABIERTOS = 'adviento_pareja_abiertos_v1';
+    const STORAGE_KEY_VALES = 'adviento_pareja_vales_v1';
+
+    let diasAbiertos = cargarLocalStorage(STORAGE_KEY_ABIERTOS, []);
+    let valesCanjeados = cargarLocalStorage(STORAGE_KEY_VALES, []);
+    let audioActual = null; // Para pausar música al cerrar el modal
+    let toastTimeout = null;
+    let ultimoDiaDesbloqueadoConocido = -1;
+
+    function cargarLocalStorage(clave, valorPorDefecto) {
+      try {
+        const guardado = localStorage.getItem(clave);
+        return guardado ? JSON.parse(guardado) : valorPorDefecto;
+      } catch (e) {
+        return valorPorDefecto;
+      }
+    }
+
+    function guardarLocalStorage(clave, valor) {
+      try {
+        localStorage.setItem(clave, JSON.stringify(valor));
+      } catch (e) {
+      }
+    }
+
+    /* 4. Lógica estricta de fechas (sin modo prueba) */
+    function obtenerFechaDesbloqueo(numeroDia) {
+      return new Date(CONFIG.anioObjetivo, 11, numeroDia, 0, 0, 0, 0);
+    }
+
+    function estaDesbloqueado(numeroDia) {
+      const fechaDesbloqueo = obtenerFechaDesbloqueo(numeroDia);
+      return Date.now() >= fechaDesbloqueo.getTime();
+    }
+
+    function obtenerTiempoRestante(numeroDia) {
+      const fechaDesbloqueo = obtenerFechaDesbloqueo(numeroDia);
+      const diffMs = Math.max(0, fechaDesbloqueo.getTime() - Date.now());
+
+      const dias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const horas = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const minutos = Math.floor((diffMs / (1000 * 60)) % 60);
+      const segundos = Math.floor((diffMs / 1000) % 60);
+
+      return { diffMs, dias, horas, minutos, segundos };
+    }
+
+    function formatearTiempoRestante(t, incluirSegundos = false) {
+      const partes = [];
+      if (t.dias > 0) partes.push(`${t.dias} ${t.dias === 1 ? 'día' : 'días'}`);
+      if (t.horas > 0 || t.dias > 0) partes.push(`${t.horas} h`);
+      partes.push(`${t.minutos} min`);
+      if (incluirSegundos) partes.push(`${t.segundos} s`);
+      return partes.join(', ');
+    }
+
+    function contarDiasDisponibles() {
+      return DIAS_ADVIENTO.filter((item) => estaDesbloqueado(item.dia)).length;
+    }
+
+    /* 5. Renderizado de cabecera, progreso, cuenta atrás y grid de 25 casillas */
+    function inicializarCabecera() {
+      document.title = CONFIG.titulo;
+      document.getElementById('header-pareja').textContent = `${CONFIG.nombre1} & ${CONFIG.nombre2}`;
+      document.getElementById('header-titulo').textContent = CONFIG.titulo;
+      document.getElementById('header-subtitulo').textContent = CONFIG.subtitulo;
+    }
+
+    function actualizarProgresoYCuentaAtras() {
+      const total = DIAS_ADVIENTO.length;
+      const disponibles = contarDiasDisponibles();
+      const porcentaje = Math.round((disponibles / total) * 100);
+
+      document.getElementById('contador-disponibles').textContent = `${disponibles} / ${total} días disponibles`;
+      document.getElementById('barra-progreso').style.width = `${porcentaje}%`;
+
+      const textoCuenta = document.getElementById('texto-cuenta-atras');
+      const siguiente = DIAS_ADVIENTO.find((item) => !estaDesbloqueado(item.dia));
+
+      if (!siguiente) {
+        textoCuenta.textContent = '¡Todas las sorpresas de Navidad ya están desbloqueadas! 🎄✨';
+      } else {
+        const restante = obtenerTiempoRestante(siguiente.dia);
+        textoCuenta.textContent = `Próxima sorpresa (Día ${siguiente.dia}): en ${formatearTiempoRestante(restante, true)}`;
+      }
+
+      // Si llega la medianoche y se desbloquea un nuevo día mientras la página está abierta, actualizar el grid
+      if (ultimoDiaDesbloqueadoConocido !== -1 && disponibles !== ultimoDiaDesbloqueadoConocido) {
+        renderizarGrid();
+      }
+      ultimoDiaDesbloqueadoConocido = disponibles;
+    }
+
+    function renderizarGrid() {
+      const grid = document.getElementById('grid-calendario');
+      grid.innerHTML = '';
+
+      DIAS_ADVIENTO.forEach((item) => {
+        const desbloqueado = estaDesbloqueado(item.dia);
+        const abierto = diasAbiertos.includes(item.dia);
+        const esDia25 = item.dia === 25;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.dia = item.dia;
+
+        // Clases base de la puerta
+        let clasesEstado = '';
+        if (!desbloqueado) {
+          // Estado 1: Bloqueado
+          clasesEstado = 'bg-pino-900/65 border-crema/15 text-crema/45 hover:border-crema/25 cursor-not-allowed';
+        } else if (abierto) {
+          // Estado 3: Ya abierto
+          clasesEstado = 'bg-gradient-to-br from-burdeos-800/90 to-burdeos-900/95 border-dorado-500/60 text-crema hover:scale-[1.03] hover:border-dorado-300 shadow-lg cursor-pointer';
+        } else {
+          // Estado 2: Disponible para abrir
+          clasesEstado = 'bg-gradient-to-br from-pino-800 to-pino-900 border-dorado-400/80 text-crema hover:scale-[1.04] puerta-disponible cursor-pointer';
+        }
+
+        // Destacar ligeramente el Día 25 en móvil ocupando las 2 columnas
+        const spanDia25 = esDia25 ? 'col-span-2 sm:col-span-1' : '';
+
+        btn.className = `group relative rounded-2xl border-2 p-4 sm:p-5 min-h-[122px] sm:min-h-[142px] flex flex-col items-center justify-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-dorado-400 ${clasesEstado} ${spanDia25}`;
+
+        // Esquina superior derecha: candado, check o estrella
+        let badgeHtml = '';
+        if (!desbloqueado) {
+          badgeHtml = `<span class="absolute top-2.5 right-2.5 text-xs opacity-60" title="Bloqueado">🔒</span>`;
+        } else if (abierto) {
+          badgeHtml = `<span class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-dorado-500/20 border border-dorado-400/60 text-dorado-300 text-xs flex items-center justify-center" title="Abierto">✓</span>`;
+        } else {
+          badgeHtml = `<span class="absolute top-2.5 right-2.5 text-xs text-dorado-300 animate-pulse" title="¡Disponible!">✨</span>`;
+        }
+
+        // Icono sutil y número grande
+        const iconoMostrado = !desbloqueado ? '🔒' : (abierto ? item.icono : '🎁');
+        const etiquetaInferior = !desbloqueado
+          ? `${item.dia} Dic`
+          : abierto
+            ? 'Ver de nuevo'
+            : (esDia25 ? '¡Gran Final!' : 'Abrir');
+
+        btn.innerHTML = `
+          ${badgeHtml}
+          <span class="pointer-events-none text-xl sm:text-2xl mb-1 transition-transform duration-300 group-hover:scale-110 ${!desbloqueado ? 'opacity-50' : ''}">${iconoMostrado}</span>
+          <span class="pointer-events-none font-serif text-3xl sm:text-4xl font-bold leading-none ${esDia25 && desbloqueado ? 'text-dorado-300' : ''}">${item.dia}</span>
+          <span class="pointer-events-none mt-2 text-[11px] uppercase tracking-wider font-medium ${!desbloqueado ? 'text-crema/45' : abierto ? 'text-dorado-300/90' : 'text-dorado-300'}">${etiquetaInferior}</span>
+        `;
+
+        btn.addEventListener('click', () => manejarClickDia(item, btn));
+        grid.appendChild(btn);
+      });
+
+      actualizarProgresoYCuentaAtras();
+    }
+
+    function manejarClickDia(item, botonEl) {
+      if (!estaDesbloqueado(item.dia)) {
+        // Vibración y aviso exacto con días, horas y minutos restantes
+        botonEl.classList.remove('animate-vibrar');
+        void botonEl.offsetWidth; // Reiniciar animación
+        botonEl.classList.add('animate-vibrar');
+
+        const restante = obtenerTiempoRestante(item.dia);
+        const textoTiempo = formatearTiempoRestante(restante, false);
+        mostrarToast('🔒', `¡Aún no! Faltan ${textoTiempo} para desbloquear el día ${item.dia} de diciembre.`);
+        return;
+      }
+
+      // Si es la primera vez que se abre, marcarlo como abierto en localStorage y actualizar visualmente
+      if (!diasAbiertos.includes(item.dia)) {
+        diasAbiertos.push(item.dia);
+        guardarLocalStorage(STORAGE_KEY_ABIERTOS, diasAbiertos);
+        renderizarGrid();
+      }
+
+      // Abrir siempre el modal (reapertura ilimitada para cualquier día desbloqueado)
+      abrirModal(item);
+    }
+
+    /* 6. Notificaciones Toast */
+    function mostrarToast(icono, mensaje) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icono;
+      document.getElementById('toast-msg').textContent = mensaje;
+
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3400);
+    }
+
+    /* 7. Modal y renderizadores para cada tipo de sorpresa */
+    function abrirModal(item) {
+      detenerAudioActual();
+
+      document.getElementById('modal-icono').textContent = item.icono;
+      document.getElementById('modal-fecha').textContent = `Día ${item.dia} de diciembre`;
+      document.getElementById('modal-titulo').textContent = item.titulo;
+
+      const contenedor = document.getElementById('modal-contenido');
+      contenedor.innerHTML = '';
+
+      switch (item.tipo) {
+        case 'carta':
+          renderCarta(item, contenedor);
+          break;
+        case 'foto':
+          renderFoto(item, contenedor);
+          break;
+        case 'musica':
+          renderMusica(item, contenedor);
+          break;
+        case 'vale':
+          renderVale(item, contenedor);
+          break;
+        case 'rasca':
+          renderRasca(item, contenedor);
+          break;
+        case 'quiz':
+          renderQuiz(item, contenedor);
+          break;
+        case 'razones':
+          renderRazones(item, contenedor);
+          break;
+        case 'reto':
+          renderReto(item, contenedor);
+          break;
+        case 'video_link':
+          renderVideoLink(item, contenedor);
+          break;
+        case 'gran_final':
+          renderGranFinal(item, contenedor);
+          lanzarConfeti();
+          break;
+        default:
+          contenedor.innerHTML = `<p class="text-crema/90">${item.mensaje || ''}</p>`;
+      }
+
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarModal() {
+      detenerAudioActual();
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function detenerAudioActual() {
+      if (audioActual) {
+        audioActual.pause();
+        audioActual.currentTime = 0;
+        audioActual = null;
+      }
+    }
+
+    // 7.1 tipo: carta romántica (papel navideño con saludo, mensaje y firma)
+    function renderCarta(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="papel-carta text-pino-950 rounded-2xl p-6 sm:p-8 shadow-inner border border-dorado-500/40 relative">
+          <div class="text-right text-xs text-burdeos-800/70 font-serif italic mb-3">Diciembre ${CONFIG.anioObjetivo}</div>
+          <p class="font-serif text-xl font-bold text-burdeos-800 mb-4">${item.saludo}</p>
+          <p class="text-sm sm:text-base leading-relaxed text-pino-900/90 whitespace-pre-line">${item.mensaje}</p>
+          <p class="mt-6 font-script text-3xl text-burdeos-800 text-right">${item.firma}</p>
+        </div>
+      `;
+    }
+
+    // 7.2 tipo: foto polaroid (con fallback elegante si aún no se ha añadido la imagen)
+    function renderFoto(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="max-w-sm mx-auto bg-crema text-pino-950 p-3.5 sm:p-4 pb-6 rounded-xl shadow-2xl transform -rotate-1 hover:rotate-0 transition-transform duration-300">
+          <div class="relative aspect-[4/3] w-full bg-pino-900/10 rounded-lg overflow-hidden border border-pino-900/10 flex items-center justify-center">
+            <img src="${item.imagen}" alt="${item.titulo}" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-5 bg-gradient-to-br from-pino-900/10 to-burdeos-800/10 text-pino-900/75">
+              <span class="text-4xl mb-2">🖼️</span>
+              <p class="text-xs font-semibold uppercase tracking-wider text-burdeos-800">Espacio para nuestra foto</p>
+              <p class="text-xs mt-1">Guarda tu imagen como <code class="bg-pino-900/10 px-1.5 py-0.5 rounded font-mono">${item.imagen}</code></p>
+            </div>
+          </div>
+          <div class="mt-4 text-center px-2">
+            <p class="text-[11px] uppercase tracking-widest text-burdeos-800 font-semibold">${item.fechaFoto}</p>
+            <p class="mt-1.5 font-serif italic text-sm sm:text-base text-pino-900">${item.pieFoto}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // 7.3 tipo: música (Reproductor HTML5 personalizado + soporte MP3 local y enlace externo)
+    function renderMusica(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="bg-pino-950/80 border border-dorado-500/35 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 mb-5">
+            <!-- Portada -->
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-gradient-to-br from-burdeos-800 to-pino-800 border border-dorado-500/40 shrink-0 flex items-center justify-center relative shadow-lg">
+              <img src="${item.portada || ''}" alt="Portada" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+              <div class="hidden flex flex-col items-center justify-center text-dorado-300">
+                <span class="text-4xl">🎵</span>
+              </div>
+            </div>
+            <!-- Info canción -->
+            <div class="text-center sm:text-left">
+              <span class="inline-block text-[11px] uppercase tracking-widest text-dorado-300 font-semibold mb-1">Canción elegida</span>
+              <h3 class="font-serif text-xl font-bold text-crema">${item.tituloCancion}</h3>
+              <p class="text-sm text-crema/70">${item.artista}</p>
+            </div>
+          </div>
+
+          <!-- Controles de Audio personalizados -->
+          <div class="bg-pino-900/90 rounded-xl p-4 border border-dorado-500/20">
+            <div class="flex items-center gap-3.5">
+              <button id="btn-audio-play" type="button" class="w-12 h-12 rounded-full bg-gradient-to-br from-dorado-400 to-dorado-600 text-pino-950 flex items-center justify-center text-lg font-bold shadow-lg hover:scale-105 transition cursor-pointer shrink-0" aria-label="Reproducir o pausar">
+                ▶
+              </button>
+              <div class="flex-1">
+                <input id="audio-progreso" type="range" min="0" max="100" value="0" class="w-full accent-dorado-400 cursor-pointer h-1.5 bg-pino-950 rounded-lg">
+                <div class="flex justify-between text-[11px] text-crema/60 mt-1 font-mono">
+                  <span id="audio-tiempo-actual">0:00</span>
+                  <span id="audio-tiempo-total">0:00</span>
+                </div>
+              </div>
+            </div>
+            <!-- Control de volumen -->
+            <div class="flex items-center gap-2.5 mt-3 pt-2.5 border-t border-dorado-500/15">
+              <span class="text-xs text-dorado-300" aria-hidden="true">🔊</span>
+              <input id="audio-volumen" type="range" min="0" max="1" step="0.05" value="0.85" aria-label="Volumen" class="w-28 sm:w-36 accent-dorado-400 cursor-pointer h-1 bg-pino-950 rounded-lg">
+            </div>
+            <p id="audio-aviso" class="hidden mt-3 text-xs text-dorado-300/90 bg-burdeos-900/60 border border-dorado-500/25 rounded-lg p-2.5">
+              Aún no se ha encontrado el archivo <code class="font-mono text-crema">${item.audio}</code>. Coloca tu MP3 en esa ruta para reproducirlo aquí.
+            </p>
+          </div>
+
+          <!-- Dedicatoria -->
+          <p class="mt-5 text-sm sm:text-base text-crema/90 italic font-serif leading-relaxed text-center">
+            "${item.dedicatoria}"
+          </p>
+
+          ${item.enlaceExterno ? `
+            <div class="mt-5 text-center">
+              <a href="${item.enlaceExterno}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-pino-800 hover:bg-pino-700 border border-dorado-500/35 text-xs sm:text-sm font-medium text-dorado-300 transition">
+                <span>🎧</span> ${item.textoEnlace || 'Abrir enlace musical'}
+              </a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      // Configurar elemento audio sin generar errores no controlados
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      audio.src = item.audio;
+      audioActual = audio;
+
+      const btnPlay = document.getElementById('btn-audio-play');
+      const barra = document.getElementById('audio-progreso');
+      const controlVolumen = document.getElementById('audio-volumen');
+      const tActual = document.getElementById('audio-tiempo-actual');
+      const tTotal = document.getElementById('audio-tiempo-total');
+      const aviso = document.getElementById('audio-aviso');
+      let audioConError = false;
+      audio.volume = Number(controlVolumen.value);
+
+      const formatearTiempo = (seg) => {
+        if (!seg || isNaN(seg)) return '0:00';
+        const m = Math.floor(seg / 60);
+        const s = Math.floor(seg % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      };
+
+      audio.addEventListener('loadedmetadata', () => {
+        tTotal.textContent = formatearTiempo(audio.duration);
+        aviso.classList.add('hidden');
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+          barra.value = (audio.currentTime / audio.duration) * 100;
+          tActual.textContent = formatearTiempo(audio.currentTime);
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        btnPlay.textContent = '▶';
+        barra.value = 0;
+        tActual.textContent = '0:00';
+      });
+
+      audio.addEventListener('error', () => {
+        audioConError = true;
+        btnPlay.textContent = '▶';
+        aviso.classList.remove('hidden');
+      });
+
+      btnPlay.addEventListener('click', () => {
+        if (audioConError) {
+          aviso.classList.remove('hidden');
+          return;
+        }
+        if (audio.paused) {
+          audio.play().then(() => {
+            btnPlay.textContent = '⏸';
+          }).catch(() => {
+            aviso.classList.remove('hidden');
+          });
+        } else {
+          audio.pause();
+          btnPlay.textContent = '▶';
+        }
+      });
+
+      barra.addEventListener('input', () => {
+        if (audio.duration) {
+          audio.currentTime = (barra.value / 100) * audio.duration;
+        }
+      });
+
+      controlVolumen.addEventListener('input', () => {
+        audio.volume = Number(controlVolumen.value);
+      });
+    }
+
+    // 7.4 tipo: vale canjeable con sello "CANJEADO"
+    function renderVale(item, contenedor) {
+      const yaCanjeado = valesCanjeados.includes(item.dia);
+
+      contenedor.innerHTML = `
+        <div class="relative papel-carta text-pino-950 rounded-2xl p-6 sm:p-7 border-2 border-dashed border-dorado-600/70 shadow-xl overflow-hidden text-center">
+          <span class="inline-block px-3 py-1 rounded-full bg-burdeos-800/10 text-burdeos-800 text-[11px] font-bold uppercase tracking-widest mb-3">
+            Cupón Especial • Día ${item.dia}
+          </span>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-burdeos-900">${item.tituloVale}</h3>
+          <p class="mt-3 text-sm sm:text-base text-pino-900/85 leading-relaxed">${item.descripcionVale}</p>
+          <p class="mt-4 pt-3 border-t border-dorado-600/25 text-xs text-pino-900/65">${item.condiciones}</p>
+
+          <div id="vale-sello" class="${yaCanjeado ? '' : 'hidden'} pointer-events-none absolute inset-0 flex items-center justify-center bg-crema/35">
+            <span class="sello-canjeado px-5 py-2 rounded-lg font-bold text-lg sm:text-xl uppercase bg-crema/90">
+              CANJEADO
+            </span>
+          </div>
+
+          <div class="mt-5">
+            <button id="btn-canjear-vale" type="button" ${yaCanjeado ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl font-semibold text-sm transition cursor-pointer ${yaCanjeado ? 'bg-pino-900/20 text-pino-900/50 cursor-not-allowed' : 'bg-burdeos-800 hover:bg-burdeos-700 text-crema shadow-md'}">
+              ${yaCanjeado ? 'Vale ya canjeado ✓' : 'Marcar como canjeado'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const btnCanjear = document.getElementById('btn-canjear-vale');
+      if (!yaCanjeado) {
+        btnCanjear.addEventListener('click', () => {
+          if (!valesCanjeados.includes(item.dia)) {
+            valesCanjeados.push(item.dia);
+            guardarLocalStorage(STORAGE_KEY_VALES, valesCanjeados);
+          }
+          document.getElementById('vale-sello').classList.remove('hidden');
+          btnCanjear.disabled = true;
+          btnCanjear.textContent = 'Vale ya canjeado ✓';
+          btnCanjear.className = 'px-5 py-2.5 rounded-xl font-semibold text-sm bg-pino-900/20 text-pino-900/50 cursor-not-allowed';
+          mostrarToast('🎟️', '¡Vale marcado como canjeado!');
+        });
+      }
+    }
+
+    // 7.5 tipo: tarjeta rasca y gana (soporta ratón y pantalla táctil)
+    function renderRasca(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="text-center space-y-4">
+          <p class="text-sm text-dorado-300/90">${item.instruccion}</p>
+          <div id="rasca-wrapper" class="relative max-w-md mx-auto rounded-2xl overflow-hidden border-2 border-dorado-500/60 shadow-xl bg-gradient-to-br from-burdeos-900 to-pino-950 p-6 min-h-[170px] flex flex-col items-center justify-center no-select">
+            <div class="space-y-2">
+              <p class="font-serif text-lg sm:text-xl font-bold text-dorado-300">${item.premioTitulo}</p>
+              <p class="text-sm sm:text-base text-crema/90 leading-relaxed">${item.premioDetalle}</p>
+            </div>
+            <canvas id="rasca-canvas" class="absolute inset-0 w-full h-full cursor-pointer"></canvas>
+          </div>
+          <button id="btn-revelar-rasca" type="button" class="text-xs text-dorado-300/80 hover:text-dorado-300 underline cursor-pointer">
+            Revelar directamente
+          </button>
+        </div>
+      `;
+
+      const wrapper = document.getElementById('rasca-wrapper');
+      const canvas = document.getElementById('rasca-canvas');
+      const ctx = canvas.getContext('2d');
+      let rascando = false;
+
+      function inicializarCapa() {
+        const rect = wrapper.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width));
+        canvas.height = Math.max(1, Math.floor(rect.height));
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#d4af37');
+        grad.addColorStop(0.5, '#f3d58d');
+        grad.addColorStop(1, '#b38d22');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#4a0e14';
+        ctx.font = 'bold 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✨ RASCA AQUÍ ✨', canvas.width / 2, canvas.height / 2);
+      }
+
+      function rascarEn(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        rascando = true;
+        canvas.setPointerCapture(e.pointerId);
+        rascarEn(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!rascando) return;
+        rascarEn(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        rascando = false;
+      });
+
+      document.getElementById('btn-revelar-rasca').addEventListener('click', () => {
+        canvas.classList.add('hidden');
+      });
+
+      requestAnimationFrame(inicializarCapa);
+    }
+
+    // 7.6 tipo: quiz (pregunta con varias opciones y feedback inmediato)
+    function renderQuiz(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="bg-pino-950/60 border border-dorado-500/30 rounded-2xl p-5">
+          <p class="font-serif text-lg sm:text-xl text-crema font-semibold mb-4">${item.pregunta}</p>
+          <div id="quiz-opciones" class="space-y-2.5">
+            ${item.opciones.map((op, idx) => `
+              <button type="button" data-idx="${idx}" class="quiz-btn w-full text-left px-4 py-3 rounded-xl bg-pino-800/80 hover:bg-pino-700 border border-dorado-500/25 text-sm sm:text-base text-crema transition cursor-pointer">
+                ${op}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-resultado" class="hidden mt-4 p-4 rounded-xl text-sm sm:text-base"></div>
+        </div>
+        `;
+
+      const botones = contenedor.querySelectorAll('.quiz-btn');
+      const resultado = document.getElementById('quiz-resultado');
+
+      botones.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          if (idx === item.respuestaCorrecta) {
+            btn.classList.remove('bg-pino-800/80', 'border-dorado-500/25');
+            btn.classList.add('bg-emerald-700/80', 'border-dorado-400', 'font-semibold');
+            resultado.className = 'mt-4 p-4 rounded-xl text-sm sm:text-base bg-dorado-500/20 border border-dorado-400/50 text-crema';
+            resultado.textContent = item.mensajeExito;
+            resultado.classList.remove('hidden');
+            lanzarConfeti();
+            botones.forEach(b => b.disabled = true);
+          } else {
+            btn.classList.add('bg-burdeos-800/80', 'border-burdeos-700', 'animate-vibrar');
+            resultado.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm bg-burdeos-900/70 border border-burdeos-700 text-crema/90';
+            resultado.textContent = '¡Casi! Prueba con otra opción';
+            resultado.classList.remove('hidden');
+          }
+        });
+      });
+    }
+
+    // 7.7 tipo: razones (lista de razones con efecto "toca para descubrir")
+    function renderRazones(item, contenedor) {
+      contenedor.innerHTML = `
+        <p class="text-sm text-dorado-300/90 text-center mb-4">${item.subtitulo}</p>
+        <div class="space-y-2.5">
+          ${item.razones.map((razon, i) => `
+            <button type="button" class="razon-card w-full text-left p-4 rounded-xl bg-pino-950/70 border border-dorado-500/30 hover:border-dorado-400 transition cursor-pointer flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-burdeos-800 text-dorado-300 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+              <span class="razon-texto text-sm sm:text-base text-crema/60 italic">Toca para descubrir la razón #${i + 1}...</span>
+              <span class="razon-real hidden text-sm sm:text-base text-crema">${razon}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      contenedor.querySelectorAll('.razon-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          card.querySelector('.razon-texto').classList.add('hidden');
+          card.querySelector('.razon-real').classList.remove('hidden');
+          card.classList.remove('bg-pino-950/70');
+          card.classList.add('bg-burdeos-900/50', 'border-dorado-400/60');
+        });
+      });
+    }
+
+    // 7.8 tipo: reto o plan de cita
+    function renderReto(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="bg-gradient-to-br from-pino-800/80 to-pino-950/90 border border-dorado-500/40 rounded-2xl p-6 text-center shadow-lg">
+          <span class="inline-block px-3 py-1 rounded-full bg-dorado-500/20 text-dorado-300 text-xs font-semibold uppercase tracking-wider mb-3">
+            ${item.etiqueta}
+          </span>
+          <p class="text-base sm:text-lg text-crema leading-relaxed">${item.descripcion}</p>
+          ${item.extra ? `<p class="mt-4 pt-4 border-t border-dorado-500/20 text-xs sm:text-sm text-dorado-300/90">${item.extra}</p>` : ''}
+        </div>
+      `;
+    }
+
+    // 7.9 tipo: enlace a vídeo externo (YouTube, Google Drive, etc.)
+    function renderVideoLink(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="bg-pino-950/70 border border-dorado-500/35 rounded-2xl p-6 text-center">
+          <div class="text-4xl mb-3">${item.icono}</div>
+          <p class="text-sm sm:text-base text-crema/90 leading-relaxed mb-6">${item.descripcion}</p>
+          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-burdeos-700 to-burdeos-800 hover:from-burdeos-700 hover:to-dorado-600 text-crema font-semibold text-sm sm:text-base border border-dorado-400/50 shadow-lg transition">
+            ${item.textoBoton}
+          </a>
+        </div>
+      `;
+    }
+
+    // 7.10 tipo: gran final (día 25 con carta larga, foto especial y pista opcional)
+    function renderGranFinal(item, contenedor) {
+      contenedor.innerHTML = `
+        <div class="space-y-5">
+          <div class="text-center">
+            <span class="inline-block px-4 py-1 rounded-full bg-dorado-500/25 border border-dorado-400/60 text-dorado-300 text-xs font-bold uppercase tracking-widest">
+              ✨ 25 de Diciembre ✨
+            </span>
+            <h3 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-dorado-300">${item.saludo}</h3>
+          </div>
+
+          <!-- Foto especial -->
+          <div class="max-w-xs mx-auto bg-crema text-pino-950 p-3 pb-4 rounded-xl shadow-xl">
+            <div class="relative aspect-[4/3] bg-pino-900/10 rounded-lg overflow-hidden flex items-center justify-center">
+              <img src="${item.imagen}" alt="Foto de Navidad" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+              <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-pino-900/75">
+                <span class="text-3xl mb-1">🎄</span>
+                <p class="text-xs">Nuestra foto especial en <code class="font-mono">${item.imagen}</code></p>
+              </div>
+            </div>
+            <p class="mt-2.5 text-center font-serif italic text-xs sm:text-sm text-pino-900">${item.pieFoto}</p>
+          </div>
+
+          <!-- Carta larga -->
+          <div class="papel-carta text-pino-950 rounded-2xl p-5 sm:p-6 border border-dorado-500/40">
+            <p class="text-sm sm:text-base leading-relaxed whitespace-pre-line">${item.mensaje}</p>
+          </div>
+
+          ${item.pistaRegalo ? `
+            <div class="bg-gradient-to-r from-burdeos-800 to-burdeos-900 border-2 border-dorado-400/70 rounded-2xl p-4 text-center shadow-lg">
+              <p class="text-sm sm:text-base font-semibold text-dorado-300">${item.pistaRegalo}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /* 8. Eventos del modal */
+    // Cerrar modal con botón, clic fuera o tecla escape
+    document.getElementById('modal-cerrar').addEventListener('click', cerrarModal);
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') cerrarModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cerrarModal();
+    });
+
+    /* 9. Efecto de nieve */
+    function iniciarNieve() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let copos = [];
+
+      function redimensionar() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const cantidad = window.innerWidth < 640 ? 40 : 75;
+        copos = Array.from({ length: cantidad }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.4 + 0.8,
+          vy: Math.random() * 0.8 + 0.35,
+          vx: Math.random() * 0.4 - 0.2,
+          opacidad: Math.random() * 0.55 + 0.2
+        }));
+      }
+
+      function animarNieve() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        copos.forEach((c) => {
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(253, 248, 240, ${c.opacidad})`;
+          ctx.fill();
+
+          c.y += c.vy;
+          c.x += c.vx;
+
+          if (c.y > canvas.height) {
+            c.y = -5;
+            c.x = Math.random() * canvas.width;
+          }
+          if (c.x > canvas.width) c.x = 0;
+          if (c.x < 0) c.x = canvas.width;
+        });
+        requestAnimationFrame(animarNieve);
+      }
+
+      redimensionar();
+      window.addEventListener('resize', redimensionar);
+      animarNieve();
+    }
+
+    /* 10. Efecto de confeti */
+    function lanzarConfeti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colores = ['#f3d58d', '#d4af37', '#9b2226', '#fdf8f0', '#2d6a4f'];
+      const particulas = Array.from({ length: 90 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+        y: canvas.height / 2 - 40,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -12 - 3,
+        tam: Math.random() * 6 + 4,
+        color: colores[Math.floor(Math.random() * colores.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12,
+        vida: 120
+      }));
+
+      function animar() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activas = false;
+
+        particulas.forEach((p) => {
+          if (p.vida <= 0) return;
+          activas = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vRot;
+          p.vida--;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = Math.min(1, p.vida / 30);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.tam / 2, -p.tam / 2, p.tam, p.tam * 0.6);
+          ctx.restore();
+        });
+
+        if (activas) {
+          requestAnimationFrame(animar);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      animar();
+    }
+
+    /* 11. Arranque inicial */
+    window.addEventListener('DOMContentLoaded', () => {
+      inicializarCabecera();
+      renderizarGrid();
+      iniciarNieve();
+      // Actualizar la cuenta atrás cada segundo y desbloquear automáticamente a medianoche
+      setInterval(actualizarProgresoYCuentaAtras, 1000);
+    });
+  </script>
+</body>
+</html>
